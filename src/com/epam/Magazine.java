@@ -2,14 +2,15 @@ package com.epam;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.Scanner;
 
 public class Magazine {
 
-    public Magazine(int persons) throws FileNotFoundException {
+    public Magazine(int persons, Scanner scanner) throws FileNotFoundException {
         Goods goods = new Goods();
-        Client client = new Client();
+        goods.addGoods();
         for (int i = 0; i <persons ; i++) {
-            client.selectGoods();
+            new Client(goods, scanner).selectGoods();
         }
         try {
             goods.goodsReader();

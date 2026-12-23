@@ -34,14 +34,21 @@ public class Goods {
         System.out.println("Стоимость  : "+goodsCost);
     }
 
-    public int getTotalCost() {
-        return totalCost;
-    }
-
-    private int totalCost;
-    public void reductionOfGoods(String clientGoods,int quantityOfGoods){
-        goods.put(clientGoods.toLowerCase(),String.valueOf(Integer.parseInt(goods.get(clientGoods))- quantityOfGoods));
-        totalCost+=goodsCost.get(clientGoods)*quantityOfGoods;
+    /** Списывает товар со склада и возвращает стоимость покупки. */
+    public int reductionOfGoods(String clientGoods,int quantityOfGoods){
+        String name = clientGoods.toLowerCase();
+        if (!goods.containsKey(name)) {
+            throw new IllegalArgumentException("Нет такого товара: " + clientGoods);
+        }
+        if (quantityOfGoods <= 0) {
+            throw new IllegalArgumentException("Количество должно быть больше нуля: " + quantityOfGoods);
+        }
+        int available = Integer.parseInt(goods.get(name));
+        if (quantityOfGoods > available) {
+            throw new IllegalArgumentException("Недостаточно товара " + name + ", на складе: " + available);
+        }
+        goods.put(name, String.valueOf(available - quantityOfGoods));
+        return goodsCost.get(name) * quantityOfGoods;
     }
 
     public void goodsReader() throws IOException {
