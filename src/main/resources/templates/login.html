@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Вход')}"></head>
+<body>
+<header class="top admin-bar"><div class="wrap"><a class="brand" th:href="@{/}">Magazine</a></div></header>
+<main class="narrow">
+    <form class="panel stack" method="post" th:action="@{/login}">
+        <h1>Вход в админ-панель</h1>
+        <p class="flash error" role="alert" th:if="${param.error}">Неверный логин или пароль.</p>
+        <div class="field"><label for="username">Логин</label>
+            <input class="input" id="username" name="username" autocomplete="username" required autofocus></div>
+        <div class="field"><label for="password">Пароль</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn">Войти</button>
+    </form>
+</main>
+</body>
+</html>

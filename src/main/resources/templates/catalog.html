@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Каталог')}"></head>
+<body>
+<header th:replace="~{fragments/page :: shop(${q})}"></header>
+<main class="wrap shop" id="main">
+    <div class="stack">
+        <th:block th:replace="~{fragments/page :: flash}"/>
+        <div class="shop-head">
+            <h1 th:text="${!q.isEmpty() ? 'Поиск: ' + q : (category.isEmpty() ? 'Все товары' : category)}">Все товары</h1>
+            <nav class="tabs" aria-label="Категории">
+                <a th:href="@{/(q=${q.isEmpty() ? null : q})}" th:attr="aria-current=${category.isEmpty() ? 'page' : null}">Все</a>
+                <a th:each="c : ${categories}" th:href="@{/(category=${c},q=${q.isEmpty() ? null : q})}"
+                   th:text="${c}" th:attr="aria-current=${c == category ? 'page' : null}">Продукты</a>
+            </nav>
+        </div>
+        <div class="empty" th:if="${products.isEmpty()}">
+            <h2>Ничего не нашлось</h2>
+            <p class="muted">Попробуйте другое название или откройте весь каталог.</p>
+            <a class="btn plain" th:href="@{/}">Показать все товары</a>
+        </div>
+        <ul class="shelves">
+            <li class="item" th:each="p : ${products}" th:classappend="${p.stock == 0} ? 'gone'"
+                th:with="inCart=${cart.quantityOf(p.id)}">
+                <div class="item-pic"><svg th:replace="~{fragments/page :: icon(${p.icon})}"></svg></div>
+                <div class="tag">
+                    <h2 th:text="${p.name}">Молоко</h2>
+                    <p class="price"><span th:text="${@money.number(p.price)}">300</span> <small th:text="${@money.currency}">₽</small></p>
+                </div>
+                <div class="item-buy">
+                    <p class="stock" th:if="${p.stock == 0}">Нет в наличии</p>
+                    <p class="stock num" th:if="${p.stock > 0}" th:classappend="${p.lowStock()} ? 'low'"
+                       th:text="${p.lowStock() ? 'Осталось ' : 'В наличии: '} + ${p.stock} + ' шт.'">В наличии</p>
+                    <th:block th:if="${inCart > 0}"><form th:replace="~{fragments/page :: stepper(${p}, ${inCart}, 'catalog')}"></form></th:block>
+                    <form th:if="${inCart == 0}" data-cart method="post" th:action="@{/cart/{id}(id=${p.id})}">
+                        <button class="btn wide" name="quantity" value="1" th:id="'add-' + ${p.id}" th:disabled="${p.stock == 0}">В корзину<span class="sr" th:text="': ' + ${p.name}"></span></button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+    <aside class="panel receipt" aria-label="Корзина">
+        <h2>Корзина</h2>
+        <p class="muted" th:if="${cart.lines.isEmpty()}">Пока пусто. Нажмите «В корзину» под нужным товаром.</p>
+        <th:block th:unless="${cart.lines.isEmpty()}">
+            <ul>
+                <li th:each="l : ${cart.lines}">
+                    <span th:text="${l.product.name}">Молоко</span>
+                    <strong class="num" th:text="${@money.format(l.cost())}">600 ₽</strong>
+                    <span class="stock num" th:text="${l.quantity} + ' × ' + ${@money.format(l.product.price)}">2 × 300 ₽</span>
+                </li>
+            </ul>
+            <p class="total">Итого <span class="price" th:text="${@money.format(cart.total())}">600 ₽</span></p>
+            <a class="btn wide" th:href="@{/cart}">Оформить заказ</a>
+        </th:block>
+    </aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Ошибка')}"></head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" th:href="@{/}">Magazine</a></div></header>
+<main class="narrow">
+    <div class="empty">
+        <h1 th:text="${status == 404 ? 'Такой страницы нет' : 'Не получилось выполнить запрос'}">Ошибка</h1>
+        <p class="muted" th:text="${status == 404 ? 'Возможно, ссылка устарела или в ней опечатка.' : 'Вернитесь назад, обновите страницу и попробуйте ещё раз.'}"></p>
+        <a class="btn" th:href="@{/}">Перейти в каталог</a>
+    </div>
+</main>
+</body>
+</html>

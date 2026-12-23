@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Обзор')}"></head>
+<body>
+<header th:replace="~{fragments/page :: admin('home')}"></header>
+<main class="wrap admin">
+    <h1>Обзор</h1>
+    <dl class="figures">
+        <div><dt class="muted">Продажи сегодня</dt><dd th:text="${@money.format(revenueToday)}">0</dd></div>
+        <div><dt class="muted">Заказов сегодня</dt><dd th:text="${ordersToday}">0</dd></div>
+        <div><dt class="muted">Продажи за 7 дней</dt><dd th:text="${@money.format(revenueWeek)}">0</dd></div>
+        <div><dt class="muted">Ждут выдачи</dt><dd th:text="${newOrders}">0</dd></div>
+    </dl>
+    <div class="split">
+        <section class="panel stack">
+            <h2>Новые заказы</h2>
+            <p class="muted" th:if="${orders.isEmpty()}">Все заказы разобраны.</p>
+            <ul class="rows">
+                <li th:each="o : ${orders}">
+                    <span><strong th:text="'№' + ${o.id}">№1</strong> <span th:text="${o.customer}">Имя</span></span>
+                    <span class="num" th:text="${@money.format(o.total)}">600 ₽</span>
+                </li>
+            </ul>
+            <p th:unless="${orders.isEmpty()}"><a th:href="@{/admin/orders(status=NEW)}">Открыть новые заказы</a></p>
+        </section>
+        <section class="panel stack">
+            <h2>Заканчиваются</h2>
+            <p class="muted" th:if="${lowStock.isEmpty()}">Всех товаров на складе достаточно.</p>
+            <ul class="rows">
+                <li th:each="p : ${lowStock}">
+                    <span th:text="${p.name}">Молоко</span>
+                    <span class="stock low num" th:text="${p.stock} + ' шт.'">2 шт.</span>
+                </li>
+            </ul>
+            <p th:unless="${lowStock.isEmpty()}"><a th:href="@{/admin/products}">Пополнить склад</a></p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

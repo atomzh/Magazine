@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Заказ №' + ${order.id})}"></head>
+<body>
+<header th:replace="~{fragments/page :: shop('')}"></header>
+<main class="narrow stack" id="main">
+    <h1 th:text="'Заказ №' + ${order.id} + (${order.status.name()} == 'NEW' ? ' принят' : '')">Заказ</h1>
+    <div class="panel receipt">
+        <div class="order-head">
+            <span class="status" th:classappend="${order.status}" th:text="${order.status.title}">Новый</span>
+            <span class="muted num" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+        </div>
+        <p><span th:text="${order.customer}">Имя</span>, <span class="num" th:text="${order.phone}">телефон</span></p>
+        <ul>
+            <li th:each="i : ${order.items}">
+                <span th:text="${i.name}">Молоко</span>
+                <strong class="num" th:text="${@money.format(i.cost())}">600 ₽</strong>
+                <span class="stock num" th:text="${i.quantity} + ' × ' + ${@money.format(i.price)}"></span>
+            </li>
+        </ul>
+        <p class="total">Итого <span class="price" th:text="${@money.format(order.total)}">600 ₽</span></p>
+    </div>
+    <p class="muted">Сохраните ссылку на эту страницу: по ней видно, что с заказом.</p>
+    <p><a class="btn" th:href="@{/}">Вернуться в каталог</a></p>
+</main>
+</body>
+</html>

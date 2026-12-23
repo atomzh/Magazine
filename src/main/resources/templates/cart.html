@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Корзина')}"></head>
+<body>
+<header th:replace="~{fragments/page :: shop('')}"></header>
+<main class="wrap" id="main">
+    <div class="narrow stack" th:if="${cart.lines.isEmpty()}">
+        <th:block th:replace="~{fragments/page :: flash}"/>
+        <div class="empty">
+            <h1>Корзина пуста</h1>
+            <p class="muted">Добавьте товары из каталога, и они появятся здесь.</p>
+            <a class="btn" th:href="@{/}">Перейти в каталог</a>
+        </div>
+    </div>
+    <div class="checkout" th:unless="${cart.lines.isEmpty()}">
+        <div class="stack">
+            <h1>Корзина</h1>
+            <th:block th:replace="~{fragments/page :: flash}"/>
+            <div class="panel">
+                <div class="line" th:each="l : ${cart.lines}">
+                    <svg th:replace="~{fragments/page :: icon(${l.product.icon})}"></svg>
+                    <div>
+                        <h2 th:text="${l.product.name}">Молоко</h2>
+                        <p class="stock num" th:text="${@money.format(l.product.price)} + ' за шт.'">300 ₽ за шт.</p>
+                        <p class="err" th:unless="${l.available()}" th:text="'На складе осталось ' + ${l.product.stock} + ' шт.'"></p>
+                        <form data-cart method="post" th:action="@{/cart/{id}(id=${l.product.id})}">
+                            <input type="hidden" name="from" value="cart">
+                            <button class="link" name="quantity" value="0">Убрать<span class="sr" th:text="': ' + ${l.product.name}"></span></button>
+                        </form>
+                    </div>
+                    <form th:replace="~{fragments/page :: stepper(${l.product}, ${l.quantity}, 'cart')}"></form>
+                    <span class="cost num" th:text="${@money.format(l.cost())}">600 ₽</span>
+                </div>
+            </div>
+        </div>
+        <form class="panel stack" method="post" th:action="@{/checkout}" th:object="${form}">
+            <h2>Оформление заказа</h2>
+            <input type="hidden" name="expectedTotal" th:value="${cart.total()}">
+            <div class="field">
+                <label for="customer">Имя</label>
+                <input class="input" th:field="*{customer}" th:errorclass="bad" autocomplete="name" maxlength="100" required>
+                <span class="err" th:if="${#fields.hasErrors('customer')}" th:text="${#fields.errors('customer')[0]}"></span>
+            </div>
+            <div class="field">
+                <label for="phone">Телефон</label>
+                <input class="input" type="tel" th:field="*{phone}" th:errorclass="bad" autocomplete="tel" maxlength="20" placeholder="+7 900 123-45-67" required>
+                <span class="err" th:if="${#fields.hasErrors('phone')}" th:text="${#fields.errors('phone')[0]}"></span>
+            </div>
+            <p class="total">Итого <span class="price" th:text="${@money.format(cart.total())}">600 ₽</span></p>
+            <button class="btn wide" th:disabled="${!cart.ready()}">Заказать</button>
+            <p class="stock">Оплата при получении.</p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

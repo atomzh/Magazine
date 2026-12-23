@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' – Magazine'">Magazine</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/app.js}" defer></script>
+</head>
+<body>
+<header class="top" th:fragment="shop(q)">
+    <div class="wrap">
+        <a class="brand" th:href="@{/}">Magazine</a>
+        <form class="search" role="search" th:action="@{/}" method="get">
+            <label class="sr" for="q">Поиск товара</label>
+            <input class="input" id="q" name="q" type="search" placeholder="Найти товар" th:value="${q}">
+            <button class="btn">Найти</button>
+        </form>
+        <a class="cart-link" id="cart-link" th:href="@{/cart}">Корзина <span class="badge num" th:text="${cart.count()}">0</span></a>
+    </div>
+    <div class="sr" id="live" aria-live="polite"></div>
+</header>
+
+<header class="top admin-bar" th:fragment="admin(section)">
+    <div class="wrap">
+        <a class="brand" th:href="@{/admin}">Magazine</a>
+        <nav aria-label="Админ-панель">
+            <a th:href="@{/admin}" th:attr="aria-current=${section == 'home' ? 'page' : null}">Обзор</a>
+            <a th:href="@{/admin/orders}" th:attr="aria-current=${section == 'orders' ? 'page' : null}">Заказы
+                <span class="badge num" th:if="${newOrders > 0}" th:text="${newOrders}">3</span></a>
+            <a th:href="@{/admin/products}" th:attr="aria-current=${section == 'products' ? 'page' : null}">Товары</a>
+            <a th:href="@{/}">Витрина</a>
+        </nav>
+        <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
+    </div>
+</header>
+
+<th:block th:fragment="flash">
+    <p class="flash error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="flash notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+</th:block>
+
+<svg th:fragment="icon(name)" aria-hidden="true"><use th:attr="href=@{/icons.svg} + '#' + ${name}"/></svg>
+
+<form class="stepper" th:fragment="stepper(product, quantity, from)" data-cart method="post" th:action="@{/cart/{id}(id=${product.id})}">
+    <input type="hidden" name="from" th:value="${from}">
+    <button name="quantity" th:id="'minus-' + ${product.id}" th:value="${quantity - 1}" th:attr="aria-label='Убавить: ' + ${product.name}">−</button>
+    <span class="num" th:text="${quantity}">1</span>
+    <button name="quantity" th:id="'plus-' + ${product.id}" th:value="${quantity + 1}" th:disabled="${quantity >= product.stock}" th:attr="aria-label='Добавить: ' + ${product.name}">+</button>
+</form>
+</body>
+</html>

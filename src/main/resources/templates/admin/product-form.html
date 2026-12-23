@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Товар')}"></head>
+<body>
+<header th:replace="~{fragments/page :: admin('products')}"></header>
+<main class="wrap admin">
+    <h1 th:text="${productId == null ? 'Новый товар' : 'Изменить товар'}">Товар</h1>
+    <form class="panel form" method="post" th:object="${form}"
+          th:action="${productId == null} ? @{/admin/products/new} : @{/admin/products/{id}(id=${productId})}">
+        <div class="field">
+            <label for="name">Название</label>
+            <input class="input" th:field="*{name}" th:errorclass="bad" maxlength="100" required>
+            <span class="err" th:if="${#fields.hasErrors('name')}" th:text="${#fields.errors('name')[0]}"></span>
+        </div>
+        <div class="field">
+            <label for="category">Категория</label>
+            <input class="input" th:field="*{category}" th:errorclass="bad" list="categories" maxlength="50" autocomplete="off" required>
+            <datalist id="categories"><option th:each="c : ${categories}" th:value="${c}"></option></datalist>
+            <span class="stock">Выберите из списка или впишите новую.</span>
+            <span class="err" th:if="${#fields.hasErrors('category')}" th:text="${#fields.errors('category')[0]}"></span>
+        </div>
+        <div class="two">
+            <div class="field">
+                <label for="price" th:text="'Цена, ' + ${@money.currency}">Цена</label>
+                <input class="input num" type="number" th:field="*{price}" th:errorclass="bad" min="1" max="10000000" required>
+                <span class="err" th:if="${#fields.hasErrors('price')}" th:text="${#fields.errors('price')[0]}"></span>
+            </div>
+            <div class="field" th:if="${productId == null}">
+                <label for="stock">Остаток, шт.</label>
+                <input class="input num" type="number" th:field="*{stock}" th:errorclass="bad" min="0" max="1000000" required>
+                <span class="err" th:if="${#fields.hasErrors('stock')}" th:text="${#fields.errors('stock')[0]}"></span>
+            </div>
+        </div>
+        <fieldset class="icons">
+            <legend>Картинка</legend>
+            <label th:each="i : ${icons}">
+                <input type="radio" name="icon" th:value="${i.key}" th:checked="${i.key == form.icon}">
+                <svg th:replace="~{fragments/page :: icon(${i.key})}"></svg><span th:text="${i.value}">Молоко</span>
+            </label>
+        </fieldset>
+        <label class="check"><input type="checkbox" th:field="*{active}"> Показывать на витрине</label>
+        <div class="actions"><button class="btn">Сохранить</button><a class="btn plain" th:href="@{/admin/products}">Отмена</a></div>
+    </form>
+    <form th:if="${productId != null}" method="post" th:action="@{/admin/products/{id}/delete(id=${productId})}"
+          data-confirm="Удалить товар? Вернуть его будет нельзя. Чтобы убрать с витрины на время, снимите галочку «Показывать на витрине».">
+        <button class="btn danger">Удалить товар</button>
+    </form>
+</main>
+</body>
+</html>

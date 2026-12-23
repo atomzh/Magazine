@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Товары')}"></head>
+<body>
+<header th:replace="~{fragments/page :: admin('products')}"></header>
+<main class="wrap admin">
+    <div class="admin-head"><h1>Товары</h1><a class="btn" th:href="@{/admin/products/new}">Добавить товар</a></div>
+    <th:block th:replace="~{fragments/page :: flash}"/>
+    <div class="empty" th:if="${products.isEmpty()}"><h2>Товаров пока нет</h2><p class="muted">Добавьте первый, и он появится на витрине.</p></div>
+    <div class="scroll" th:unless="${products.isEmpty()}" tabindex="0" role="region" aria-label="Таблица товаров">
+        <table>
+            <thead><tr><th>Товар</th><th>Категория</th><th class="right">Цена</th><th class="right">Остаток</th><th>Приход или расход</th><th>На витрине</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td class="name"><div class="cell"><svg th:replace="~{fragments/page :: icon(${p.icon})}"></svg>
+                    <a th:href="@{/admin/products/{id}(id=${p.id})}" th:text="${p.name}">Молоко</a></div></td>
+                <td th:text="${p.category}">Продукты</td>
+                <td class="right num" th:text="${@money.format(p.price)}">300 ₽</td>
+                <td class="right num"><span class="stock" th:classappend="${p.lowStock()} ? 'low'" th:text="${@money.number(p.stock)}">20</span></td>
+                <td><form class="restock" method="post" th:action="@{/admin/products/{id}/stock(id=${p.id})}">
+                    <input class="input num" type="number" name="delta" placeholder="+10" required min="-1000000" max="1000000" th:attr="aria-label='Изменить остаток: ' + ${p.name}">
+                    <button class="btn plain">Учесть</button></form></td>
+                <td th:text="${p.active ? 'Да' : 'Скрыт'}">Да</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

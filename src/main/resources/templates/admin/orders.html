@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Заказы')}"></head>
+<body>
+<header th:replace="~{fragments/page :: admin('orders')}"></header>
+<main class="wrap admin">
+    <div class="admin-head">
+        <h1>Заказы</h1>
+        <nav class="tabs" aria-label="Статус">
+            <a th:href="@{/admin/orders}" th:attr="aria-current=${status == null ? 'page' : null}">Все</a>
+            <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s.name()})}" th:text="${s.title}"
+               th:attr="aria-current=${s == status ? 'page' : null}">Новый</a>
+        </nav>
+    </div>
+    <th:block th:replace="~{fragments/page :: flash}"/>
+    <div class="empty" th:if="${orders.isEmpty()}"><h2>Заказов здесь нет</h2></div>
+    <article class="panel order" th:each="o : ${orders}">
+        <div class="order-head">
+            <h2 th:text="'№' + ${o.id}">№1</h2>
+            <span class="status" th:classappend="${o.status}" th:text="${o.status.title}">Новый</span>
+            <span class="muted num" th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+            <span th:text="${o.customer}">Имя</span>
+            <a class="num" th:href="'tel:' + ${o.phone.replaceAll('[^+0-9]', '')}" th:text="${o.phone}">+7</a>
+        </div>
+        <ul class="rows">
+            <li th:each="i : ${o.items}">
+                <span th:text="${i.name} + ' × ' + ${i.quantity}">Молоко × 2</span>
+                <span class="num" th:text="${@money.format(i.cost())}">600 ₽</span>
+            </li>
+        </ul>
+        <div class="order-foot">
+            <strong class="num" th:text="'Итого ' + ${@money.format(o.total)}">Итого</strong>
+            <div class="actions" th:if="${o.status.name() == 'NEW'}">
+                <form method="post" th:action="@{/admin/orders/{id}/done(id=${o.id})}"><button class="btn">Выдать</button></form>
+                <form method="post" th:action="@{/admin/orders/{id}/cancel(id=${o.id})}"
+                      th:attr="data-confirm='Отменить заказ №' + ${o.id} + '? Товары вернутся на склад.'"><button class="btn danger">Отменить</button></form>
+            </div>
+        </div>
+    </article>
+    <nav class="actions" aria-label="Страницы" th:if="${page > 1 or hasNext}">
+        <a class="btn plain" th:if="${page > 1}" th:href="@{/admin/orders(status=${status?.name()},page=${page - 1})}">Новее</a>
+        <a class="btn plain" th:if="${hasNext}" th:href="@{/admin/orders(status=${status?.name()},page=${page + 1})}">Старее</a>
+    </nav>
+</main>
+</body>
+</html>
